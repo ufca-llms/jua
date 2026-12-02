@@ -1,0 +1,28 @@
+{
+  "model": "rerank/jev/jev-1.13.0-g4_pt_3l",
+  "kind": "rerank",
+  "meta": {
+    "name": "TypeSafe Jev-1.13.0 (g4_pt_3l, rerank)",
+    "short_name": "Jev-1.13.0 (rerank)",
+    "provider": "TypeSafe AI",
+    "description": "Pointwise reranking over BM25 top-100 runs using TypeSafe Jev-1.13.0 with G.4 RG-3L (PT) prompt",
+    "url": "https://typesafe.ai",
+    "modalities": [
+      "text"
+    ],
+    "model_type": [
+      "reranker"
+    ],
+    "open_weights": false,
+    "languages": [
+      "multilingual"
+    ],
+    "extra": {
+      "prompt_strategy": "g4_pt_3l",
+      "first_stage": "bm25/anserini",
+      "top_k": 100,
+      "max_doc_tokens": 15000,
+      "tie_breaker": "bm25_rank"
+    }
+  }
+}
