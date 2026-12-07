@@ -16,6 +16,7 @@ ui = [
     "pandas",
     "numpy",
     "matplotlib",
+    "plotly>=5.18",
 ]
 
 

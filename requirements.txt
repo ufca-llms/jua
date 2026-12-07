@@ -9,3 +9,5 @@ google-genai
 faiss-cpu
 mteb
 gradio
+
+plotly>=5.18
