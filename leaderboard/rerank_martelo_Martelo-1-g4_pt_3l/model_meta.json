@@ -1,0 +1,33 @@
+{
+  "model": "rerank/martelo/Martelo-1-g4_pt_3l",
+  "kind": "rerank",
+  "meta": {
+    "name": "fabriciocarraro/Martelo-1 (g4_pt_3l, rerank)",
+    "short_name": "Martelo-1 (g4_pt_3l)",
+    "provider": "fabriciocarraro",
+    "description": "Pointwise reranking over BM25 top-100 runs using fabriciocarraro/Martelo-1 (pt-codes-v1, g4_pt_3l)",
+    "url": "https://huggingface.co/fabriciocarraro/Martelo-1",
+    "license": "apache-2.0",
+    "n_parameters": 4200000000,
+    "modalities": [
+      "text"
+    ],
+    "model_type": [
+      "reranker"
+    ],
+    "open_weights": true,
+    "languages": [
+      "pt",
+      "en"
+    ],
+    "extra": {
+      "prompt_strategy": "g4_pt_3l",
+      "first_stage": "bm25/anserini",
+      "top_k": 100,
+      "max_doc_tokens": 15000,
+      "readout_spec": "pt-codes-v1",
+      "tie_breaker": "bm25_rank",
+      "backend": "vllm"
+    }
+  }
+}

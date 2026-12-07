@@ -424,9 +424,6 @@
     "id": "rerank-jev-1.13.0-g4-pt-3l",
     "adapter": "rerank/jev",
     "model_name": "jev-1.13.0",
-    "prompt_strategy": "g4_pt_3l",
-    "max_docs": 100,
-    "max_doc_tokens": 15000,
     "meta": {
       "name": "TypeSafe Jev-1.13.0 (g4_pt_3l, rerank)",
       "short_name": "Jev-1.13.0 (rerank)",
@@ -442,14 +439,28 @@
       "open_weights": false,
       "languages": [
         "multilingual"
+      ]
+    }
+  },
+  {
+    "id": "rerank-martelo-1-g4-pt-3l",
+    "adapter": "rerank/martelo",
+    "model_name": "fabriciocarraro/Martelo-1",
+    "meta": {
+      "name": "fabriciocarraro/Martelo-1 (g4_pt_3l, rerank)",
+      "provider": "fabriciocarraro",
+      "url": "https://huggingface.co/fabriciocarraro/Martelo-1",
+      "description": "Pointwise reranking over BM25 top-100 runs using fabriciocarraro/Martelo-1 (pt-codes-v1, g4_pt_3l)",
+      "model_type": [
+        "reranker"
       ],
-      "extra": {
-        "prompt_strategy": "g4_pt_3l",
-        "first_stage": "bm25/anserini",
-        "top_k": 100,
-        "max_doc_tokens": 15000,
-        "tie_breaker": "bm25_rank"
-      }
+      "modalities": [
+        "text"
+      ],
+      "languages": [
+        "pt",
+        "en"
+      ]
     }
   }
 ]
