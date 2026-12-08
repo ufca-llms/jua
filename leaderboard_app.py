@@ -349,36 +349,28 @@ def _ranking_view(bmks, metric, kind, query="", complete_only=True):
 
 
 def _interactive_ranking(bmks, metric, kind, query="", complete_only=True):
+    from pathlib import Path
     entries = _ranking_entries(bmks, metric, kind, query, complete_only)
-    columns = ["Rank", "Model", "Type", "Mean", "Coverage"] + [_display_benchmark(b) for b in bmks]
-    records = []
+    rows = []
     rank = 0
     for r in entries:
         complete = r["coverage"] == len(bmks)
         if complete:
             rank += 1
-        label = html.escape(r.get("model_short_name") or r["model"].rsplit("/",1)[-1])
         url = r.get("model_url") or ""
-        if url.startswith(("https://", "http://")):
-            label = f'<a href="{html.escape(url, quote=True)}" target="_blank" rel="noopener noreferrer">{label} ↗</a>'
-        label += '<small class="model-id">' + html.escape(r["model"]) + '</small>'
-        tags = ' '.join(f'<span class="model-tag tag-{html.escape(tag.lower(),quote=True)}">{html.escape(tag)}</span>' for tag in r.get("model_tags", []))
-        records.append([rank if complete else None, label, tags,
-                        round(r["overall"],4) if complete else None,
-                        f'{r["coverage"]}/{len(bmks)}'] +
-                       [round(r[b],4) if isinstance(r.get(b),(int,float)) else None for b in bmks])
-    label = f"{len(entries)} models · click a column header to sort"
-    if not bmks:
-        label = "Select at least one dataset"
-    elif not entries:
-        label = "No models match these filters"
-    return gr.Dataframe(
-        pd.DataFrame(records, columns=columns),
-        datatype=["number", "html", "html", "number", "str"] + ["number"]*len(bmks),
-        interactive=False, label=label, elem_id="interactive_ranking", wrap=True,
-        column_widths=[65,250,115,90,90]+[125]*len(bmks), max_height=700,
-        show_search="filter", show_fullscreen_button=True, show_copy_button=True,
-    )
+        rows.append(dict(rank=rank if complete else None,
+                         name=r.get("model_short_name") or r["model"].rsplit("/",1)[-1],
+                         id=r["model"], tags=r.get("model_tags", []),
+                         url=url if url.startswith(("https://","http://")) else "",
+                         mean=r["overall"] if complete else None,
+                         coverage=f'{r["coverage"]}/{len(bmks)}',
+                         scores=[r.get(b) for b in bmks]))
+    payload = dict(headers=["Rank","Model","Mean","Coverage"]+[_display_benchmark(b) for b in bmks],
+                   rows=rows, empty="Select at least one dataset." if not bmks else "No models match these filters.")
+    template = Path(__file__).with_name("assets").joinpath("leaderboard-table.html").read_text()
+    document = template.replace("__JUA_DATA__", json.dumps(payload).replace("<", "\\u003c"))
+    return gr.HTML('<iframe title="Interactive JUÁ leaderboard" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads allow-same-origin" allow="fullscreen" '
+                   'style="width:100%;height:760px;border:0;border-radius:12px" srcdoc="'+html.escape(document,quote=True)+'"></iframe>')
 
 
 def _benchmark_links_md(selected_benchmarks: List[str]) -> str:
@@ -396,38 +388,32 @@ def _benchmark_links_md(selected_benchmarks: List[str]) -> str:
     return "**Benchmarks:** " + " | ".join(links)
 
 
+CHART_COLORS = ["#5794db", "#e08b53", "#65af8d", "#d2b257", "#bd6b9a", "#9c8cda", "#60b7bf", "#a5b36c"]
+
+
 def _plot_style(fig, title, height=480):
-    fig.update_layout(title=title, template="plotly_white", height=height,
-                      margin=dict(l=60, r=30, t=60, b=100),
-                      legend=dict(orientation="h", y=-.25, x=0),
+    fig.update_layout(title=dict(text=title, font=dict(size=17)), template="plotly_dark", height=height,
+                      paper_bgcolor="#191c22", plot_bgcolor="#191c22",
+                      font=dict(family="Inter, system-ui, sans-serif", color="#d5d9e1", size=12),
+                      colorway=CHART_COLORS,
+                      margin=dict(l=60, r=135, t=80, b=130),
+                      legend=dict(orientation="h", y=-.09, x=0, font=dict(size=11)),
+                      hoverlabel=dict(bgcolor="#252b35", font_size=12),
                       hovermode="closest", uirevision=title)
+    fig.update_xaxes(showline=False, zeroline=False, showgrid=False)
+    fig.update_yaxes(showline=False, zeroline=False, gridcolor="rgba(210,220,235,.10)")
     return fig
 
 
-def _comparison_plots(models, benchmarks, metric):
-    rows = _collect_results(RESULTS_DIR, metric)
-    scores = {(r["model_id"], r["benchmark"]): r["ndcg@10"] for r in rows}
-    labels = {r["model_id"]: r.get("model_short_name") or r["model"] for r in rows}
-    models = [m for m in (models or [])[:8] if m in labels]
-    benchmarks = benchmarks or []
-    bars, heat = go.Figure(), go.Figure()
-    if not models or not benchmarks:
-        for fig in (bars, heat):
-            fig.add_annotation(text="Select models and datasets to compare", x=.5,y=.5,xref="paper",yref="paper",showarrow=False)
-    else:
-        names = [_display_benchmark(b) for b in benchmarks]
-        values = [[scores.get((m,b)) for b in benchmarks] for m in models]
-        for model, scores_row in zip(models, values):
-            bars.add_trace(go.Bar(name=labels[model], x=names, y=scores_row,
-                                 hovertemplate="%{x}<br>" + html.escape(labels[model]) + "<br>" + metric.upper() + ": %{y:.4f}<extra></extra>"))
-        bars.update_layout(barmode="group")
-        heat.add_trace(go.Heatmap(x=names, y=[labels[m] for m in models], z=values,
-                                 zmin=0, zmax=1, colorscale="YlGnBu", hoverongaps=False,
-                                 colorbar=dict(title=metric.upper()),
-                                 hovertemplate="%{y}<br>%{x}<br>"+metric.upper()+": %{z:.4f}<extra></extra>"))
-        heat.update_yaxes(autorange="reversed")
-    bars.update_yaxes(range=[0,1], title=metric.upper())
-    return _plot_style(bars,"Performance by dataset"), _plot_style(heat,"Model × dataset",max(400, len(models)*45+180))
+def _label_curve_end(fig, x, y, label, color, row):
+    valid = [(a,b) for a,b in zip(x,y) if b is not None]
+    if valid:
+        # A separate text trace follows legend visibility for the matching series.
+        last_x, last_y = valid[-1]
+        fig.add_trace(go.Scatter(x=[last_x], y=[last_y], text=[label], mode="text",
+                                textposition="middle right", textfont=dict(color=color,size=10),
+                                cliponaxis=False, hoverinfo="skip", showlegend=False,
+                                legendgroup=label), row=row,col=1)
 
 
 # Nominal parameter scales used by Jua-paper/scripts/plot_harrier_scaling.py.
@@ -447,7 +433,7 @@ def _scaling_plot(benchmarks, metric):
     scores = {(r["model_id"], r["benchmark"]): r["ndcg@10"] for r in rows}
     benchmarks = benchmarks or []
     fig = make_subplots(rows=3, cols=1, subplot_titles=["Mean across selected datasets", "Harrier OSS v1 · by dataset", "Qwen3-Embedding · by dataset"], vertical_spacing=.13)
-    colors = ["#27865a", "#4b83bd", "#bc7338", "#9666b8", "#bd5869", "#3c9699", "#827b38"]
+    colors = CHART_COLORS
     for family_index, (family, members) in enumerate(SCALING_FAMILIES.items()):
         sizes = [size for size, _ in members]
         means = []
@@ -455,20 +441,54 @@ def _scaling_plot(benchmarks, metric):
             values = [scores.get((model,b)) for b in benchmarks]
             means.append(sum(values)/len(values) if values and all(v is not None for v in values) else None)
         hover = "%{text}<br>Parameters: %{x:,.0f}M<br>" + metric.upper() + ": %{y:.4f}<extra></extra>"
-        fig.add_trace(go.Scatter(x=sizes,y=means,mode="lines+markers",name=family,
+        fig.add_trace(go.Scatter(x=sizes,y=means,mode="lines+markers",name=family,legendgroup=family,
+                                marker=dict(size=8,line=dict(width=2,color="#191c22")),
                                 text=[m for _,m in members], connectgaps=False,
-                                line=dict(color=colors[family_index],dash="solid" if family_index==0 else "dash"),hovertemplate=hover),row=1,col=1)
+                                line=dict(color=colors[family_index],width=2,dash="solid" if family_index==0 else "dash"),hovertemplate=hover),row=1,col=1)
+        _label_curve_end(fig,sizes,means,family,colors[family_index],1)
         for i,b in enumerate(benchmarks):
             fig.add_trace(go.Scatter(x=sizes,y=[scores.get((m,b)) for _,m in members],
-                                    mode="lines+markers", name=_display_benchmark(b),legendgroup=b,
+                                    mode="lines+markers", name=_display_benchmark(b),legendgroup=_display_benchmark(b),
+                                    marker=dict(size=8,line=dict(width=2,color="#191c22")),
                                     showlegend=family_index==0,connectgaps=False,
                                     text=[m for _,m in members],
-                                    line=dict(color=colors[i%len(colors)]),hovertemplate=hover),row=family_index+2,col=1)
+                                    line=dict(color=colors[i%len(colors)],width=2),hovertemplate=hover),row=family_index+2,col=1)
+            _label_curve_end(fig,sizes,[scores.get((m,b)) for _,m in members],_display_benchmark(b),colors[i%len(colors)],family_index+2)
     fig.update_xaxes(type="log",tickvals=[270,600,4000,8000,27000],ticktext=["270M","0.6B","4B","8B","27B"],title="Parameters (log scale)")
     fig.update_yaxes(range=[0,1],title=metric.upper())
     if not benchmarks:
         fig.add_annotation(text="Select at least one dataset",x=.5,y=1.06,xref="paper",yref="paper",showarrow=False)
-    return _plot_style(fig,"Model size vs. quality",1100)
+    # Separate nearby endpoint labels without changing the plotted scores.
+    for axis in ("y", "y2", "y3"):
+        labels = sorted([t for t in fig.data if t.mode == "text" and t.yaxis == axis], key=lambda t:t.y[0])
+        previous = -.05
+        for trace in labels:
+            position = max(trace.y[0], previous + .045)
+            trace.y = [position]
+            if axis == "y":
+                trace.text = ["Harrier" if trace.legendgroup == "Harrier OSS v1" else "Qwen"]
+            previous = position
+    return _plot_style(fig,"Model size vs. quality",1200)
+
+
+def _scaling_values(benchmarks, metric):
+    rows = _collect_results(RESULTS_DIR, metric)
+    scores = {(r["model_id"],r["benchmark"]):r["ndcg@10"] for r in rows}
+    benchmarks = benchmarks or []
+    records = []
+    for family,members in SCALING_FAMILIES.items():
+        for size,model in members:
+            values = [scores.get((model,b)) for b in benchmarks]
+            mean = sum(values)/len(values) if values and all(v is not None for v in values) else None
+            records.append([family, f"{size/1000:g}B" if size>=1000 else f"{size:g}M",mean]+values)
+    df = pd.DataFrame(records,columns=["Family","Parameters","Mean"]+[_display_benchmark(b) for b in benchmarks])
+    numeric = df.columns[2:]
+    styled = df.style.format({c:"{:.4f}" for c in numeric},na_rep="—").background_gradient(cmap="Greens",subset=list(numeric),vmin=0,vmax=1)
+    return gr.Dataframe(styled,interactive=False,label=metric.upper()+" · exact values",wrap=True)
+
+
+def _scaling_panel(benchmarks,metric):
+    return _scaling_plot(benchmarks,metric), _scaling_values(benchmarks,metric)
 
 
 def main():
@@ -489,24 +509,6 @@ def main():
                     with gr.Column(scale=4, min_width=360):
                         gr.Markdown("**NDCG@10** · Higher is better. Mean scores give every selected dataset equal weight.")
                         table = _interactive_ranking(choices, "overall", "all")
-                        gr.Markdown("Click a header to sort, use the table search to filter cells, or expand to full screen. Rank remains the rank from the sidebar settings. CSV exports the sidebar-filtered ranking in its selected order.")
-                        export = gr.DownloadButton("Download CSV")
-                        def export_csv(bmks, metric, kind, search, full):
-                            import tempfile
-                            entries = _ranking_entries(bmks, metric, kind, search, full)
-                            records = []
-                            rank = 0
-                            for r in entries:
-                                complete_run = r["coverage"] == len(bmks)
-                                if complete_run:
-                                    rank += 1
-                                records.append({"Rank": rank if complete_run else None, "Model": r["model"],
-                                                "Mean": r["overall"] if complete_run else None,
-                                                "Coverage": f'{r["coverage"]}/{len(bmks)}',
-                                                **{b: r.get(b) for b in bmks}})
-                            with tempfile.NamedTemporaryFile(mode="w", suffix=".csv", delete=False, encoding="utf-8") as f:
-                                pd.DataFrame(records, columns=["Rank", "Model", "Mean", "Coverage"] + bmks).to_csv(f, index=False)
-                                return f.name
                     with gr.Column(scale=1, min_width=260, elem_id="ranking_filters"):
                         gr.Markdown("### Refine results")
                         query = gr.Textbox(label="Search models", placeholder="Model or organization…")
@@ -520,34 +522,17 @@ def main():
                 inputs = [benchmark, order_metric, kind_filter, query, complete]
                 for control in inputs:
                     control.change(_interactive_ranking, inputs=inputs, outputs=table)
-                export.click(export_csv, inputs=inputs, outputs=export)
-            with gr.Tab("Charts"):
-                gr.Markdown("## Compare model performance\nHover for exact scores, drag to zoom, and click legend entries to toggle models. Double-click to reset the view.\n\nExplore the metrics used in the paper across datasets. Missing evaluations appear as gaps or —, never as zero. Scores use a fixed 0–1 scale.")
-                model_choices = list(dict((r["model_id"], r.get("model_short_name") or r["model"]) for r in rows).items())
-                preferred = ["bm25-anserini", "sbert_Qwen_Qwen3-Embedding-4B", "sbert_ufca-llms_jua-4B-mixed", "rerank_dense_ufca-llms_jua-4B-mixed"]
-                defaults = [m for m in preferred if m in dict(model_choices)]
-                core = [b for b in choices if b in {"JuaRetrieval", "JurisTCURetrieval", "NormasTCURetrieval", "UlyssesRFCorpusRetrieval", "BRTaxQARetrieval"}]
-                with gr.Row():
-                    with gr.Column(scale=4, min_width=360):
-                        initial_bars, initial_heat = _comparison_plots(defaults, core, "ndcg@10")
-                        bars = gr.Plot(initial_bars, label="Performance by dataset")
-                        heat = gr.Plot(initial_heat, label="Model × dataset")
-                    with gr.Column(scale=1, min_width=260):
-                        chart_models = gr.Dropdown(choices=[(label, mid) for mid,label in model_choices], value=defaults, multiselect=True, max_choices=8, label="Models (up to 8)")
-                        chart_metric = gr.Dropdown(choices=[("NDCG@10", "ndcg@10"), ("MRR@10", "mrr@10"), ("MAP@10", "map@10"), ("Recall@10", "recall@10"), ("Precision@10", "p@10")], value="ndcg@10", label="Metric")
-                        chart_datasets = gr.CheckboxGroup(choices=[(_display_benchmark(b), b) for b in choices], value=core, label="Datasets")
-                        gr.Markdown("Comparisons may include different pipelines. Check run settings before interpreting reranking gains.")
-                for control in (chart_models, chart_datasets, chart_metric):
-                    control.change(_comparison_plots, inputs=[chart_models, chart_datasets, chart_metric], outputs=[bars, heat])
             with gr.Tab("Size vs. quality"):
+                core = [b for b in choices if b in {"JuaRetrieval", "JurisTCURetrieval", "NormasTCURetrieval", "UlyssesRFCorpusRetrieval", "BRTaxQARetrieval"}]
                 gr.Markdown("## How much does model size help?\nCompare first-stage Harrier and Qwen embeddings at the nominal parameter scales used in the paper. The horizontal axis is logarithmic; the vertical axis shows evaluation quality, not speed or memory use.")
                 with gr.Row():
                     size_metric = gr.Dropdown(choices=[("NDCG@10", "ndcg@10"), ("MRR@10", "mrr@10"), ("MAP@10", "map@10"), ("Recall@10", "recall@10"), ("Precision@10", "p@10")], value="ndcg@10", label="Metric")
                     size_datasets = gr.CheckboxGroup(choices=[(_display_benchmark(b), b) for b in choices], value=core, label="Datasets")
                 gr.Markdown("The mean includes a model only when it has scores on every selected dataset. Missing evaluations create gaps. Lines connect evaluated model sizes and do not estimate intermediate sizes. BM25 and models with undisclosed parameter counts are excluded.")
                 scaling = gr.Plot(_scaling_plot(core, "ndcg@10"), label="Model scaling")
+                scaling_values = _scaling_values(core, "ndcg@10")
                 for control in (size_metric, size_datasets):
-                    control.change(_scaling_plot, inputs=[size_datasets, size_metric], outputs=scaling)
+                    control.change(_scaling_panel, inputs=[size_datasets, size_metric], outputs=[scaling,scaling_values])
             with gr.Tab("Datasets"):
                 gr.Markdown("## The collections\nExplore the datasets represented in the submitted evaluations.")
                 urls = _benchmark_url_map()

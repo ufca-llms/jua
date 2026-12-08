@@ -111,16 +111,6 @@ shows an empty state. Download CSV exports the current filtered and sorted rows.
 The Datasets tab links to the evaluated collections. The Methodology tab explains
 scores, coverage, and the differences between retrieval and reranking pipelines.
 
-### Charts
-
-The Charts tab compares up to eight model configurations with grouped bars and a
-model-by-dataset heatmap. Select NDCG@10, MRR@10, MAP@10, Recall@10, or Precision@10.
-Both plots read the submitted metrics directly; missing evaluations remain gaps.
-The initial selection follows the paper's BM25, Qwen 4B, mixed fine-tuning, and
-mixed reranking comparison across the five core datasets. Chart controls are
-independent of ranking filters. Ranking and chart controls appear on the right
-on wide screens and stack below the results on narrow screens.
-
 ### Size vs. quality
 
 The Size vs. quality tab follows the paper's Harrier (270M, 0.6B, 27B) and
@@ -131,3 +121,13 @@ remain gaps. Models outside these reference families are not included.
 
 All charts use Plotly for hover values, zoom/pan, legend toggles, and PNG export
 from the chart toolbar. Scaling panels are stacked for readability in narrow views.
+
+### Custom ranking table
+
+The ranking uses `assets/leaderboard-table.html`, embedded in the Gradio app.
+Rank and model columns stay fixed during horizontal scrolling. Click a heading
+to toggle numeric or alphabetical ordering; missing values remain last. Search
+within the table matches model names, identifiers, and type tags. The CSV button
+exports the visible rows in their current order, and Expand opens the table in
+full screen. Sidebar changes rebuild the table and reset its local search/order.
+No changes to run submissions or model metadata are required.
