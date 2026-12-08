@@ -131,3 +131,21 @@ within the table matches model names, identifiers, and type tags. The CSV button
 exports the visible rows in their current order, and Expand opens the table in
 full screen. Sidebar changes rebuild the table and reset its local search/order.
 No changes to run submissions or model metadata are required.
+
+### Model filters and table colors
+
+Pipeline stage (Retrieval/Reranking) and approach (Decision, Lexical/sparse,
+Embeddings/dense, Sparse, Baseline) are independent filters. Both default to all.
+JEV and Martelo decision adapters are recognized separately from dense reranking.
+Optional `meta.approach` values (`decision`, `lexical`, `dense`, `sparse`, `baseline`)
+can explicitly classify additional models; existing submissions remain compatible.
+
+Score colors use an independent min–max scale for each column, excluding missing
+scores. Sidebar filters recompute the domains; local table search and sorting keep
+them stable. Equal values use a neutral midpoint. Colors show relative performance
+within a column, not absolute comparability across columns.
+
+The table Contrast slider applies a power curve to each column's normalized colors
+(default 8, adjustable from 1 to 8). The column maximum stays at full intensity;
+higher contrast fades lower scores, making leaders easier to distinguish even
+when a weak baseline stretches the range. Scores, rankings, and CSV are unchanged.

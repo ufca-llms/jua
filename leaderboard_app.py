@@ -121,21 +121,36 @@ def _img_to_data_uri(path: str) -> str | None:
     return f"data:image/png;base64,{data}"
 
 
-def _model_tags(meta: Dict[str, Any]) -> List[str]:
-    types = meta.get("meta", {}).get("model_type") or []
-    if isinstance(types, str):
+def _model_approach(meta: Dict[str, Any]) -> str:
+    details = meta.get("meta", {})
+    explicit = details.get("approach")
+    if explicit in {"decision", "lexical", "dense", "baseline", "sparse"}:
+        return explicit
+    types = details.get("model_type") or []
+    if isinstance(types,str):
         types = [types]
-    types = {t.lower() for t in types if isinstance(t, str)}
-    tags = []
-    if meta.get("kind") in ("rerank", "reranker") or "reranker" in types:
-        tags.append("Reranker")
-    if types & {"dense-retrieval", "embeddings", "embedding"}:
-        tags.append("Embeddings")
-    if types & {"bm25", "lexical", "sparse-retrieval", "sparse"}:
-        tags.append("Lexical" if types & {"bm25", "lexical"} else "Sparse")
-    if "baseline" in types:
-        tags.append("Baseline")
-    return tags or ["Retrieval" if meta.get("kind") == "retrieval" else "Unspecified"]
+    types = {t.lower() for t in types if isinstance(t,str)}
+    adapter = str(meta.get("model", "")).lower()
+    if "decision" in types or adapter.startswith(("rerank/jev/", "rerank/martelo/")):
+        return "decision"
+    if types & {"bm25", "lexical"}:
+        return "lexical"
+    if types & {"dense-retrieval", "embeddings", "embedding"} or adapter.startswith("rerank/dense/"):
+        return "dense"
+    if types & {"sparse-retrieval", "sparse"}:
+        return "sparse"
+    return "baseline" if "baseline" in types else "unspecified"
+
+
+def _model_tags(meta: Dict[str, Any]) -> List[str]:
+    kind = meta.get("kind")
+    types = meta.get("meta", {}).get("model_type") or []
+    if isinstance(types,str):
+        types = [types]
+    stage = "Reranking" if kind in ("rerank", "reranker") or "reranker" in types else "Retrieval"
+    labels = {"decision":"Decision", "lexical":"Lexical", "dense":"Embeddings",
+              "sparse":"Sparse", "baseline":"Baseline", "unspecified":"Unspecified"}
+    return [stage, labels[_model_approach(meta)]]
 
 
 def _collect_results(results_dir: str, metric: str = "ndcg@10") -> List[Dict[str, Any]]:
@@ -182,6 +197,7 @@ def _collect_results(results_dir: str, metric: str = "ndcg@10") -> List[Dict[str
                     "generated_at": payload.get("generated_at"),
                     "model_kind": model_kind,
                     "model_tags": _model_tags(meta),
+                    "model_approach": _model_approach(meta),
                 }
             )
     return rows
@@ -293,10 +309,12 @@ def _init_choices() -> List[str]:
     return _available_benchmarks(rows)
 
 
-def _ranking_entries(bmks, metric, kind, query="", complete_only=True):
+def _ranking_entries(bmks, metric, kind, query="", complete_only=True, approach="all"):
     rows = _collect_results(RESULTS_DIR)
     if kind != "all":
         rows = [r for r in rows if r.get("model_kind") == kind]
+    if approach != "all":
+        rows = [r for r in rows if r.get("model_approach") == approach]
     # An empty selection is explicit: never silently restore every dataset.
     if not bmks:
         return []
@@ -348,9 +366,9 @@ def _ranking_view(bmks, metric, kind, query="", complete_only=True):
     return ''.join(out)
 
 
-def _interactive_ranking(bmks, metric, kind, query="", complete_only=True):
+def _interactive_ranking(bmks, metric, kind, query="", complete_only=True, approach="all"):
     from pathlib import Path
-    entries = _ranking_entries(bmks, metric, kind, query, complete_only)
+    entries = _ranking_entries(bmks, metric, kind, query, complete_only, approach)
     rows = []
     rank = 0
     for r in entries:
@@ -366,7 +384,7 @@ def _interactive_ranking(bmks, metric, kind, query="", complete_only=True):
                          coverage=f'{r["coverage"]}/{len(bmks)}',
                          scores=[r.get(b) for b in bmks]))
     payload = dict(headers=["Rank","Model","Mean","Coverage"]+[_display_benchmark(b) for b in bmks],
-                   rows=rows, empty="Select at least one dataset." if not bmks else "No models match these filters.")
+                   rows=rows, total=len({r["model_id"] for r in _collect_results(RESULTS_DIR)}), empty="Select at least one dataset." if not bmks else "No models match these filters.")
     template = Path(__file__).with_name("assets").joinpath("leaderboard-table.html").read_text()
     document = template.replace("__JUA_DATA__", json.dumps(payload).replace("<", "\\u003c"))
     return gr.HTML('<iframe title="Interactive JUÁ leaderboard" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads allow-same-origin" allow="fullscreen" '
@@ -483,7 +501,7 @@ def _scaling_values(benchmarks, metric):
             records.append([family, f"{size/1000:g}B" if size>=1000 else f"{size:g}M",mean]+values)
     df = pd.DataFrame(records,columns=["Family","Parameters","Mean"]+[_display_benchmark(b) for b in benchmarks])
     numeric = df.columns[2:]
-    styled = df.style.format({c:"{:.4f}" for c in numeric},na_rep="—").background_gradient(cmap="Greens",subset=list(numeric),vmin=0,vmax=1)
+    styled = df.style.format({c:"{:.4f}" for c in numeric},na_rep="—").background_gradient(cmap="Greens",subset=list(numeric),axis=0)
     return gr.Dataframe(styled,interactive=False,label=metric.upper()+" · exact values",wrap=True)
 
 
@@ -501,7 +519,7 @@ def main():
         <nav aria-label="Project links"><a href="https://arxiv.org/abs/2604.06098">Read the paper ↗</a>
         <a href="https://github.com/ufca-llms/jua">GitHub ↗</a>
         <a href="https://github.com/ufca-llms/jua/blob/main/docs/leaderboard.md">Submit a result ↗</a></nav></header>""")
-        gr.HTML(f'<div id="summary"><span><strong>{len({r["model_id"] for r in rows})}</strong>model configurations</span>'
+        gr.HTML(f'<div id="summary"><span><strong>{len({r["model_id"] for r in rows})}</strong>total model configurations</span>'
                 f'<span><strong>{len(choices)}</strong>datasets</span><span><strong>NDCG@10</strong>evaluation metric</span></div>')
         with gr.Tabs():
             with gr.Tab("Leaderboard"):
@@ -513,13 +531,14 @@ def main():
                         gr.Markdown("### Refine results")
                         query = gr.Textbox(label="Search models", placeholder="Model or organization…")
                         kind_filter = gr.Dropdown(choices=[("Retrieval", "retrieval"), ("Reranking", "reranker"), ("All types", "all")],
-                                                  value="all", label="Model type")
+                                                  value="all", label="Pipeline stage")
+                        approach_filter = gr.Dropdown(choices=[("All approaches", "all"), ("Decision", "decision"), ("Lexical", "lexical"), ("Embeddings", "dense"), ("Sparse", "sparse"), ("Baseline", "baseline")], value="all", label="Model approach")
                         order_metric = gr.Dropdown(choices=[("Mean NDCG@10", "overall")] + [(_display_benchmark(b), b) for b in choices],
                                                    value="overall", label="Sort by")
                         benchmark = gr.CheckboxGroup(choices=[(_display_benchmark(b), b) for b in choices], value=choices, label="Datasets in the score")
                         complete = gr.Checkbox(value=True, label="Only complete evaluations")
                         gr.Markdown("Incomplete evaluations have no rank or mean. Compare retrieval and reranking within their respective pipelines.")
-                inputs = [benchmark, order_metric, kind_filter, query, complete]
+                inputs = [benchmark, order_metric, kind_filter, query, complete, approach_filter]
                 for control in inputs:
                     control.change(_interactive_ranking, inputs=inputs, outputs=table)
             with gr.Tab("Size vs. quality"):
