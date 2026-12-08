@@ -10,7 +10,7 @@ WORKDIR /app
 RUN pip install --no-cache-dir uv
 
 COPY pyproject.toml /app/pyproject.toml
-RUN uv pip install --system gradio pandas numpy matplotlib
+RUN uv pip install --system "gradio>=5.50,<6" pandas numpy matplotlib "plotly>=5.18"
 
 COPY . /app
 

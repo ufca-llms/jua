@@ -12,10 +12,11 @@ dependencies = [
 
 [project.optional-dependencies]
 ui = [
-    "gradio",
+    "gradio>=5.50,<6",
     "pandas",
     "numpy",
     "matplotlib",
+    "plotly>=5.18",
 ]
 
 

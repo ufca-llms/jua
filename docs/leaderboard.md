@@ -98,3 +98,36 @@ The app reads `leaderboard/` by default. To run:
 ```
 python3 leaderboard_app.py
 ```
+
+### Exploring the leaderboard
+
+The Leaderboard tab supports model search, retrieval/reranking filters, dataset selection,
+and sorting by mean NDCG@10 or an individual dataset. All types is selected by default.
+The mean gives each selected dataset equal weight. Only configurations evaluated on
+all selected datasets receive a rank and mean; disable the completeness filter to
+inspect partial evaluations without including them in the ranking. No dataset selection
+shows an empty state. Download CSV exports the current filtered and sorted rows.
+
+The Datasets tab links to the evaluated collections. The Methodology tab explains
+scores, coverage, and the differences between retrieval and reranking pipelines.
+
+### Size vs. quality
+
+The Size vs. quality tab follows the paper's Harrier (270M, 0.6B, 27B) and
+Qwen (0.6B, 4B, 8B) first-stage scaling comparison. These are nominal parameter
+scales, not memory or latency measurements. Select a metric and datasets to view
+the complete-coverage mean and per-dataset curves for each family. Missing scores
+remain gaps. Models outside these reference families are not included.
+
+All charts use Plotly for hover values, zoom/pan, legend toggles, and PNG export
+from the chart toolbar. Scaling panels are stacked for readability in narrow views.
+
+### Custom ranking table
+
+The ranking uses `assets/leaderboard-table.html`, embedded in the Gradio app.
+Rank and model columns stay fixed during horizontal scrolling. Click a heading
+to toggle numeric or alphabetical ordering; missing values remain last. Search
+within the table matches model names, identifiers, and type tags. The CSV button
+exports the visible rows in their current order, and Expand opens the table in
+full screen. Sidebar changes rebuild the table and reset its local search/order.
+No changes to run submissions or model metadata are required.
