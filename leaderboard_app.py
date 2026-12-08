@@ -25,7 +25,7 @@ UFCA_BRASAO = os.path.join(ASSETS_DIR, "ufca-brasao.png")
 UFCA_LLMS_LOGO = os.path.join(ASSETS_DIR, "ufca-llms.png")
 
 TABLE_CSS = """
-.gradio-container {max-width: 1440px !important; font-family: Inter, system-ui, sans-serif !important;}
+.gradio-container {width: 100% !important; max-width: 1440px !important; margin-inline: auto !important; box-sizing: border-box; font-family: Inter, system-ui, sans-serif !important;}
 #hero {padding: 12px 0 16px; border-bottom: 1px solid var(--border-color-primary); margin-bottom: 16px;}
 #hero .eyebrow {color: #399064; letter-spacing: .16em; font-size: 12px; font-weight: 700;}
 #hero h1 {font-size: clamp(30px, 4vw, 42px); letter-spacing: -.05em; margin: 8px 0; line-height: 1.1;}
