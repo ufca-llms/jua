@@ -149,3 +149,13 @@ The table Contrast slider applies a power curve to each column's normalized colo
 (default 8, adjustable from 1 to 8). The column maximum stays at full intensity;
 higher contrast fades lower scores, making leaders easier to distinguish even
 when a weak baseline stretches the range. Scores, rankings, and CSV are unchanged.
+
+### Compare models
+
+Compare up to four configurations using an interactive radar and exact-values
+table. Each axis is a dataset on the same unnormalized 0–1 score scale. Choose
+NDCG@10, MRR@10, MAP@10, Recall@10, or Precision@10 and at least three datasets.
+Models missing any selected evaluation are excluded with an explicit notice;
+missing values never become zero. The table shows stage, approach, coverage,
+per-dataset scores, and the unweighted mean. Polygon area does not define ranking.
+Retrieval and reranking selections retain a pipeline comparability notice.
