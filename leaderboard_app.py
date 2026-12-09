@@ -109,7 +109,7 @@ def _get_metric(metrics: Dict[str, Any], metric: str) -> float | None:
     group = "precision" if key == "p" else key
     block = metrics.get(group) or metrics.get(group.upper())
     if isinstance(block, dict):
-        return block.get(f"{name.upper()}@{at_k}", block.get(f"{key}@{at_k}"))
+        return next((value for label, value in block.items() if label.casefold() == f"{key}@{at_k}"), None)
     return None
 
 
@@ -509,6 +509,62 @@ def _scaling_panel(benchmarks,metric):
     return _scaling_plot(benchmarks,metric), _scaling_values(benchmarks,metric)
 
 
+def _compare_panel(models, benchmarks, metric, render_values=True):
+    """Radar axes share the original 0–1 score scale; never interpolate missing runs."""
+    models = list(dict.fromkeys(models or []))[:4]
+    benchmarks = list(dict.fromkeys(benchmarks or []))
+    rows = _collect_results(RESULTS_DIR, metric)
+    scores = {(r["model_id"], r["benchmark"]): r["ndcg@10"] for r in rows}
+    metadata = {r["model_id"]: r for r in rows}
+    columns = ["Model", "Stage", "Approach", "Coverage"] + [_display_benchmark(b) for b in benchmarks] + ["Mean"]
+    fig = go.Figure()
+    records, omitted = [], []
+    if len(benchmarks) < 3 or not models:
+        message = "Select at least three datasets and one model to draw a radar."
+    else:
+        names = [_display_benchmark(b) for b in benchmarks]
+        for model in models:
+            meta = metadata.get(model)
+            label = (meta.get("model_short_name") or meta["model"]) if meta else model
+            values = [scores.get((model,b)) for b in benchmarks]
+            if not meta or any(v is None or not np.isfinite(v) for v in values):
+                omitted.append(label)
+                continue
+            color = CHART_COLORS[models.index(model)]
+            fig.add_trace(go.Scatterpolar(
+                r=values+[values[0]], theta=names+[names[0]],
+                mode="lines+markers", name=html.escape(label),
+                line=dict(color=color, width=2, dash=["solid","dash","dot","dashdot"][models.index(model)]),
+                marker=dict(size=6,color=color), fill="toself", opacity=.85,
+                connectgaps=False,
+                hovertemplate=html.escape(label)+"<br>%{theta}<br>"+metric.upper()+": %{r:.4f}<extra></extra>",
+            ))
+            # A low-opacity fill keeps overlapping profiles readable.
+            rgb = tuple(int(color[i:i+2],16) for i in (1,3,5))
+            fig.data[-1].fillcolor = f"rgba({rgb[0]},{rgb[1]},{rgb[2]},0.06)"
+            tags = meta["model_tags"]
+            records.append([label,tags[0],tags[1],f"{len(values)}/{len(benchmarks)}"] +
+                           [round(v,4) for v in values]+[round(sum(values)/len(values),4)])
+        message = f"**{len(records)} models compared** · {len(benchmarks)} datasets · {metric.upper()} · fixed 0–1 scale."
+        if omitted:
+            message += "\n\nExcluded because evaluations are incomplete for this metric: " + ", ".join("`"+label.replace("`", "")+"`" for label in omitted) + "."
+        if any(metadata.get(m,{}).get("model_kind")=="reranker" for m in models) and any(metadata.get(m,{}).get("model_kind")=="retrieval" for m in models):
+            message += "\n\nSelection includes retrieval and reranking: candidate generation and run settings differ."
+    if not records:
+        fig.add_annotation(text="Select models with complete evaluations on at least three datasets",xref="paper",yref="paper",x=.5,y=.5,showarrow=False)
+    _plot_style(fig,"Performance profile · "+metric.upper(),570)
+    fig.update_layout(margin=dict(l=90,r=90,t=70,b=110),
+                      polar=dict(bgcolor="#191c22",
+                                 radialaxis=dict(range=[0,1],tickvals=[.25,.5,.75,1],tickformat=".2f",gridcolor="rgba(210,220,235,.14)",linecolor="rgba(210,220,235,.14)"),
+                                 angularaxis=dict(gridcolor="rgba(210,220,235,.14)",linecolor="rgba(210,220,235,.14)")),
+                      legend=dict(orientation="h",y=-.18,x=0))
+    return fig, gr.Dataframe(pd.DataFrame(records,columns=columns), interactive=False,
+                            label="Exact scores · mean across selected datasets",wrap=False, render=render_values,
+                            column_widths=[260,110,120,90]+[125]*(len(benchmarks)+1),
+                            show_fullscreen_button=True,
+                            datatype=["str"]*4+["number"]*(len(benchmarks)+1)), message
+
+
 def main():
     with gr.Blocks(title="JUÁ Leaderboard", theme=gr.themes.Default(primary_hue="green", neutral_hue="slate"), css=TABLE_CSS) as demo:
         choices = _init_choices()
@@ -541,6 +597,24 @@ def main():
                 inputs = [benchmark, order_metric, kind_filter, query, complete, approach_filter]
                 for control in inputs:
                     control.change(_interactive_ranking, inputs=inputs, outputs=table)
+            with gr.Tab("Compare models"):
+                gr.Markdown("## Compare model profiles\nEach axis is a dataset, with the same 0–1 score scale. Select up to four models. Hover for exact values and click a legend entry to hide a profile. Polygon area does not determine the ranking.")
+                compare_choices = list({r["model_id"]: r.get("model_short_name") or r["model"] for r in rows}.items())
+                preferred = ["bm25-anserini", "sbert_Qwen_Qwen3-Embedding-4B", "sbert_ufca-llms_jua-4B-mixed", "rerank_martelo_Martelo-1-g4_pt_3l"]
+                defaults = [m for m in preferred if m in dict(compare_choices)]
+                first_plot, first_values, first_status = _compare_panel(defaults, choices, "ndcg@10", render_values=False)
+                with gr.Row(equal_height=False):
+                    with gr.Column(scale=4,min_width=360):
+                        radar = gr.Plot(first_plot, label="Model performance radar")
+                        compare_status = gr.Markdown(first_status)
+                    with gr.Column(scale=1,min_width=260):
+                        compare_models = gr.Dropdown(choices=[(label,mid) for mid,label in compare_choices],value=defaults,multiselect=True,max_choices=4,label="Models (up to 4)")
+                        compare_metric = gr.Dropdown(choices=[("NDCG@10","ndcg@10"),("MRR@10","mrr@10"),("MAP@10","map@10"),("Recall@10","recall@10"),("Precision@10","p@10")],value="ndcg@10",label="Metric")
+                        compare_datasets = gr.CheckboxGroup(choices=[(_display_benchmark(b),b) for b in choices],value=choices,label="Datasets (at least 3)")
+                        gr.Markdown("Only models with scores on every selected dataset are drawn. Missing results are never treated as zero.")
+                compare_values = first_values.render()
+                for control in (compare_models,compare_datasets,compare_metric):
+                    control.change(_compare_panel,inputs=[compare_models,compare_datasets,compare_metric],outputs=[radar,compare_values,compare_status])
             with gr.Tab("Size vs. quality"):
                 core = [b for b in choices if b in {"JuaRetrieval", "JurisTCURetrieval", "NormasTCURetrieval", "UlyssesRFCorpusRetrieval", "BRTaxQARetrieval"}]
                 gr.Markdown("## How much does model size help?\nCompare first-stage Harrier and Qwen embeddings at the nominal parameter scales used in the paper. The horizontal axis is logarithmic; the vertical axis shows evaluation quality, not speed or memory use.")
