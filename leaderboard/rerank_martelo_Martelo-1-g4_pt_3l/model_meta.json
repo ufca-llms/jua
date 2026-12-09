@@ -2,8 +2,8 @@
   "model": "rerank/martelo/Martelo-1-g4_pt_3l",
   "kind": "rerank",
   "meta": {
-    "name": "fabriciocarraro/Martelo-1 (g4_pt_3l, rerank)",
-    "short_name": "Martelo-1 (g4_pt_3l)",
+    "name": "fabriciocarraro/Martelo-1 (rerank)",
+    "short_name": "Martelo-1 (rerank)",
     "provider": "fabriciocarraro",
     "description": "Pointwise reranking over BM25 top-100 runs using fabriciocarraro/Martelo-1 (pt-codes-v1, g4_pt_3l)",
     "url": "https://huggingface.co/fabriciocarraro/Martelo-1",

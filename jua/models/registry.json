@@ -425,7 +425,7 @@
     "adapter": "rerank/jev",
     "model_name": "jev-1.13.0",
     "meta": {
-      "name": "TypeSafe Jev-1.13.0 (g4_pt_3l, rerank)",
+      "name": "TypeSafe Jev-1.13.0 (rerank)",
       "short_name": "Jev-1.13.0 (rerank)",
       "provider": "TypeSafe AI",
       "description": "Pointwise reranking over BM25 top-100 runs using TypeSafe Jev-1.13.0 with G.4 RG-3L (PT) prompt",
@@ -447,7 +447,7 @@
     "adapter": "rerank/martelo",
     "model_name": "fabriciocarraro/Martelo-1",
     "meta": {
-      "name": "fabriciocarraro/Martelo-1 (g4_pt_3l, rerank)",
+      "name": "fabriciocarraro/Martelo-1 (rerank)",
       "provider": "fabriciocarraro",
       "url": "https://huggingface.co/fabriciocarraro/Martelo-1",
       "description": "Pointwise reranking over BM25 top-100 runs using fabriciocarraro/Martelo-1 (pt-codes-v1, g4_pt_3l)",
