@@ -572,7 +572,7 @@ def main():
         gr.HTML("""<header id="hero"><div class="eyebrow">BRAZILIAN LEGAL INFORMATION RETRIEVAL</div>
         <h1>JUÁ Leaderboard</h1><p>Find the right model for Brazilian legal search.
         Compare retrieval and reranking performance across Portuguese legal and regulatory collections.</p>
-        <nav aria-label="Project links"><a href="https://arxiv.org/abs/2604.06098">Read the paper ↗</a>
+        <nav aria-label="Project links"><a href="https://doi.org/10.1007/s10579-026-09977-x">Read the paper ↗</a>
         <a href="https://github.com/ufca-llms/jua">GitHub ↗</a>
         <a href="https://github.com/ufca-llms/jua/blob/main/docs/leaderboard.md">Submit a result ↗</a></nav></header>""")
         gr.HTML(f'<div id="summary"><span><strong>{len({r["model_id"] for r in rows})}</strong>total model configurations</span>'
@@ -652,16 +652,25 @@ Run a registered model on the benchmark collections and submit metrics and model
         with gr.Accordion("Cite JUÁ", open=False):
             gr.Markdown(
                 "If you use JUÁ, please cite "
-                "[JUÁ -- A Benchmark for Information Retrieval in Brazilian Legal Text Collections](https://arxiv.org/abs/2604.06098):\n\n"
+                "[JUÁ -- A Benchmark for Information Retrieval in Brazilian Legal Text Collections](https://doi.org/10.1007/s10579-026-09977-x):\n\n"
                 "```bibtex\n"
-                "@misc{pereira2026juabenchmarkinformation,\n"
-                "  title={JU\\'A -- A Benchmark for Information Retrieval in Brazilian Legal Text Collections},\n"
-                "  author={Jayr Pereira and Leandro Fernandes and Erick de Brito and Roberto Lotufo and Luiz Bonifacio},\n"
-                "  year={2026},\n"
-                "  eprint={2604.06098},\n"
-                "  archivePrefix={arXiv},\n"
-                "  primaryClass={cs.IR},\n"
-                "  url={https://arxiv.org/abs/2604.06098},\n"
+                "@article{Pereira2026,\n"
+                "  author  = {Pereira, Jayr and\n"
+                "             Fernandes, Leandro Carísio and\n"
+                "             de Brito, Erick and\n"
+                "             Lotufo, Roberto and\n"
+                "             Bonifacio, Luiz},\n"
+                "  title   = {{JUÁ}---A Benchmark for Information Retrieval\n"
+                "             in Brazilian Legal Text Collections},\n"
+                "  journal = {Language Resources and Evaluation},\n"
+                "  year    = {2026},\n"
+                "  month   = dec,\n"
+                "  volume  = {61},\n"
+                "  number  = {1},\n"
+                "  pages   = {9},\n"
+                "  issn    = {1574-0218},\n"
+                "  doi     = {10.1007/s10579-026-09977-x},\n"
+                "  url     = {https://doi.org/10.1007/s10579-026-09977-x}\n"
                 "}\n"
                 "```"
             )

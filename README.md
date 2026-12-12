@@ -2,19 +2,28 @@
 JUÁ — An Information Retrieval Corpus of Public Audit Court Rulings
 
 ## Paper
-[JUÁ -- A Benchmark for Information Retrieval in Brazilian Legal Text Collections](https://arxiv.org/abs/2604.06098)
+[JUÁ -- A Benchmark for Information Retrieval in Brazilian Legal Text Collections](https://doi.org/10.1007/s10579-026-09977-x)
 
 If you use this repository, please cite:
 
 ```bibtex
-@misc{pereira2026juabenchmarkinformation,
-  title={JU\'A -- A Benchmark for Information Retrieval in Brazilian Legal Text Collections},
-  author={Jayr Pereira and Leandro Fernandes and Erick de Brito and Roberto Lotufo and Luiz Bonifacio},
-  year={2026},
-  eprint={2604.06098},
-  archivePrefix={arXiv},
-  primaryClass={cs.IR},
-  url={https://arxiv.org/abs/2604.06098},
+@article{Pereira2026,
+  author  = {Pereira, Jayr and
+             Fernandes, Leandro Carísio and
+             de Brito, Erick and
+             Lotufo, Roberto and
+             Bonifacio, Luiz},
+  title   = {{JUÁ}---A Benchmark for Information Retrieval
+             in Brazilian Legal Text Collections},
+  journal = {Language Resources and Evaluation},
+  year    = {2026},
+  month   = dec,
+  volume  = {61},
+  number  = {1},
+  pages   = {9},
+  issn    = {1574-0218},
+  doi     = {10.1007/s10579-026-09977-x},
+  url     = {https://doi.org/10.1007/s10579-026-09977-x}
 }
 ```
 
