@@ -632,7 +632,7 @@ def main():
                     control.change(_compare_panel,inputs=[compare_models,compare_datasets,compare_metric],outputs=[radar,compare_values,compare_status])
             with gr.Tab("Size vs. quality"):
                 core = [b for b in choices if b in {"JuaRetrieval", "JurisTCURetrieval", "NormasTCURetrieval", "UlyssesRFCorpusRetrieval", "BRTaxQARetrieval"}]
-                gr.Markdown("## How much does model size help?\nCompare evaluated model families: Harrier and Qwen embeddings, and D3 and Saracura decision rerankers. Family membership is recorded in model metadata; Saracura versions use different backbone architectures. The horizontal axis is logarithmic; the vertical axis shows evaluation quality, not speed or memory use.")
+                gr.Markdown("## How much does model size help?\nCompare evaluated model families: Harrier and Qwen embeddings, and D3, Saracura and Decider decision rerankers. Family membership is recorded in model metadata; Saracura versions use different backbone architectures. The horizontal axis is logarithmic; the vertical axis shows evaluation quality, not speed or memory use.")
                 with gr.Row():
                     size_metric = gr.Dropdown(choices=[("NDCG@10", "ndcg@10"), ("MRR@10", "mrr@10"), ("MAP@10", "map@10"), ("Recall@10", "recall@10"), ("Precision@10", "p@10")], value="ndcg@10", label="Metric")
                     size_datasets = gr.CheckboxGroup(choices=[(_display_benchmark(b), b) for b in choices], value=core, label="Datasets")

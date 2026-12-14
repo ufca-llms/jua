@@ -203,3 +203,13 @@ Harrier and Qwen retain their nominal scales. The chart compares parameter
 counts, not active parameters, latency, memory or compute. Retrieval and
 reranking use different pipelines; compare within families and consult each
 submission's settings before interpreting cross-family differences.
+
+
+Decider 1.2 results are also imported from the same source project's
+`resultados_metricas.json`: the means are verified against per-query metrics
+and mapped to the leaderboard schema at cutoffs 10 and 100. The corresponding
+`runs/Decider Flash 1.2 (4B)/` and `runs/Decider 1.2 (27B)/` Parquet files are
+checked for finite scores and duplicate query/document pairs; their hashes and
+report keys are recorded in each result JSON. Family `Decider 1.2` uses the
+nominal 4B and 27B sizes recorded in those source evaluation directories.
+No unavailable cutoffs are synthesized. Both use BM25 top-100 and `g4_pt_3l`.

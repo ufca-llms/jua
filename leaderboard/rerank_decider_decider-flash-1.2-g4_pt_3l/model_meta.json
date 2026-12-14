@@ -1,0 +1,30 @@
+{
+  "model": "rerank/decider/decider-flash-1.2-g4_pt_3l",
+  "kind": "rerank",
+  "meta": {
+    "name": "Decider Flash 1.2 (4B)",
+    "short_name": "Decider Flash 1.2 (4B)",
+    "provider": "Perplexity",
+    "model_type": [
+      "reranker",
+      "decision"
+    ],
+    "modalities": [
+      "text"
+    ],
+    "n_parameters": 4000000000,
+    "extra": {
+      "family": "Decider 1.2",
+      "parameter_count_basis": "nominal scale recorded in source evaluation folder",
+      "parameter_count_source": "../decision-models-legal-reranking/runs/Decider Flash 1.2 (4B)",
+      "first_stage": "bm25/anserini",
+      "top_k": 100,
+      "prompt_strategy": "g4_pt_3l",
+      "metrics_source": "resultados_metricas.json per-query means",
+      "evaluated_cutoffs": [
+        10,
+        100
+      ]
+    }
+  }
+}

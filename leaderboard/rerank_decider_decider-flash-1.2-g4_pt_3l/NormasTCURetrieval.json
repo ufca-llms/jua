@@ -1,0 +1,31 @@
+{
+  "model": "rerank/decider/decider-flash-1.2-g4_pt_3l",
+  "task": "NormasTCURetrieval",
+  "metrics": {
+    "precision": {
+      "P@10": 0.20652,
+      "P@100": 0.04457
+    },
+    "recall": {
+      "Recall@10": 0.4212,
+      "Recall@100": 0.73912
+    },
+    "ndcg": {
+      "NDCG@10": 0.40747,
+      "NDCG@100": 0.50979
+    },
+    "mrr": {
+      "MRR@10": 0.60254,
+      "MRR@100": 0.60615
+    },
+    "map": {
+      "MAP@10": 0.23932,
+      "MAP@100": 0.2994
+    }
+  },
+  "overall_score": 0.40747,
+  "generated_at": "2026-12-14T17:12:26.751739+00:00",
+  "source_file": "../decision-models-legal-reranking/resultados_metricas.json",
+  "source_key": "runs\\Decider Flash 1.2 (4B)\\decider_flash_1.2_normastcu_g4_pt_3l_top100.parquet",
+  "source_run_sha256": "984ed03eef19b08604f5355d4f209c9e3f628755720d2f5c9504271eb342f57e"
+}
