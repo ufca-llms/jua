@@ -436,23 +436,34 @@ def _label_curve_end(fig, x, y, label, color, row):
 
 # Nominal parameter scales used by Jua-paper/scripts/plot_harrier_scaling.py.
 # Keep explicit identifiers: digits in arbitrary model names are not parameter counts.
-SCALING_FAMILIES = {
-    "Harrier OSS v1": [(270, "sbert_microsoft_harrier-oss-v1-270m"),
-                       (600, "sbert_microsoft_harrier-oss-v1-0.6b"),
-                       (27000, "sbert_microsoft_harrier-oss-v1-27b")],
-    "Qwen3-Embedding": [(600, "sbert_Qwen_Qwen3-Embedding-0.6B"),
-                        (4000, "sbert_Qwen_Qwen3-Embedding-4B"),
-                        (8000, "sbert_Qwen_Qwen3-Embedding-8B")],
-}
+def _scaling_families(results_dir=None):
+    """Discover evaluated families and parameter counts from model metadata."""
+    families = {}
+    results_dir = results_dir or RESULTS_DIR
+    for model in _safe_listdir(results_dir):
+        path = os.path.join(results_dir, model, "model_meta.json")
+        if not os.path.isfile(path):
+            continue
+        payload = _load_json(path)
+        meta = payload.get("meta", {})
+        family = meta.get("extra", {}).get("family")
+        size = meta.get("n_parameters")
+        if family and isinstance(size, (int, float)) and not isinstance(size, bool) and np.isfinite(size) and size > 0:
+            families.setdefault(family, []).append((size / 1_000_000, model))
+    return {family: sorted(members) for family, members in sorted(families.items())}
 
 
 def _scaling_plot(benchmarks, metric):
     rows = _collect_results(RESULTS_DIR, metric)
     scores = {(r["model_id"], r["benchmark"]): r["ndcg@10"] for r in rows}
     benchmarks = benchmarks or []
-    fig = make_subplots(rows=3, cols=1, subplot_titles=["Mean across selected datasets", "Harrier OSS v1 · by dataset", "Qwen3-Embedding · by dataset"], vertical_spacing=.13)
+    families = _scaling_families()
+    panel_count = len(families) + 1
+    fig = make_subplots(rows=panel_count, cols=1,
+                        subplot_titles=["Mean across selected datasets"] + [f"{f} · by dataset" for f in families],
+                        vertical_spacing=min(.10, .35 / panel_count))
     colors = CHART_COLORS
-    for family_index, (family, members) in enumerate(SCALING_FAMILIES.items()):
+    for family_index, (family, members) in enumerate(families.items()):
         sizes = [size for size, _ in members]
         means = []
         for _,model in members:
@@ -462,8 +473,8 @@ def _scaling_plot(benchmarks, metric):
         fig.add_trace(go.Scatter(x=sizes,y=means,mode="lines+markers",name=family,legendgroup=family,
                                 marker=dict(size=8,line=dict(width=2,color="#191c22")),
                                 text=[m for _,m in members], connectgaps=False,
-                                line=dict(color=colors[family_index],width=2,dash="solid" if family_index==0 else "dash"),hovertemplate=hover),row=1,col=1)
-        _label_curve_end(fig,sizes,means,family,colors[family_index],1)
+                                line=dict(color=colors[family_index % len(colors)],width=2,dash="solid" if family_index==0 else "dash"),hovertemplate=hover),row=1,col=1)
+        _label_curve_end(fig,sizes,means,family,colors[family_index % len(colors)],1)
         for i,b in enumerate(benchmarks):
             fig.add_trace(go.Scatter(x=sizes,y=[scores.get((m,b)) for _,m in members],
                                     mode="lines+markers", name=_display_benchmark(b),legendgroup=_display_benchmark(b),
@@ -472,21 +483,22 @@ def _scaling_plot(benchmarks, metric):
                                     text=[m for _,m in members],
                                     line=dict(color=colors[i%len(colors)],width=2),hovertemplate=hover),row=family_index+2,col=1)
             _label_curve_end(fig,sizes,[scores.get((m,b)) for _,m in members],_display_benchmark(b),colors[i%len(colors)],family_index+2)
-    fig.update_xaxes(type="log",tickvals=[270,600,4000,8000,27000],ticktext=["270M","0.6B","4B","8B","27B"],title="Parameters (log scale)")
+    ticks = sorted({size for members in families.values() for size, _ in members})
+    fig.update_xaxes(type="log", title="Parameters (millions, log scale)",
+                     tickvals=ticks, ticktext=[f"{v/1000:g}B" if v >= 1000 else f"{v:g}M" for v in ticks],
+                     tickangle=-45)
     fig.update_yaxes(range=[0,1],title=metric.upper())
     if not benchmarks:
         fig.add_annotation(text="Select at least one dataset",x=.5,y=1.06,xref="paper",yref="paper",showarrow=False)
     # Separate nearby endpoint labels without changing the plotted scores.
-    for axis in ("y", "y2", "y3"):
+    for axis in ["y"] + [f"y{i}" for i in range(2, panel_count + 1)]:
         labels = sorted([t for t in fig.data if t.mode == "text" and t.yaxis == axis], key=lambda t:t.y[0])
         previous = -.05
         for trace in labels:
             position = max(trace.y[0], previous + .045)
             trace.y = [position]
-            if axis == "y":
-                trace.text = ["Harrier" if trace.legendgroup == "Harrier OSS v1" else "Qwen"]
             previous = position
-    return _plot_style(fig,"Model size vs. quality",1200)
+    return _plot_style(fig,"Model size vs. quality",max(600, panel_count * 360))
 
 
 def _scaling_values(benchmarks, metric):
@@ -494,14 +506,17 @@ def _scaling_values(benchmarks, metric):
     scores = {(r["model_id"],r["benchmark"]):r["ndcg@10"] for r in rows}
     benchmarks = benchmarks or []
     records = []
-    for family,members in SCALING_FAMILIES.items():
+    for family,members in _scaling_families().items():
         for size,model in members:
             values = [scores.get((model,b)) for b in benchmarks]
             mean = sum(values)/len(values) if values and all(v is not None for v in values) else None
-            records.append([family, f"{size/1000:g}B" if size>=1000 else f"{size:g}M",mean]+values)
-    df = pd.DataFrame(records,columns=["Family","Parameters","Mean"]+[_display_benchmark(b) for b in benchmarks])
-    numeric = df.columns[2:]
-    styled = df.style.format({c:"{:.4f}" for c in numeric},na_rep="—").background_gradient(cmap="Greens",subset=list(numeric),axis=0)
+            records.append([family, model, f"{size/1000:g}B" if size>=1000 else f"{size:g}M",mean]+values)
+    df = pd.DataFrame(records,columns=["Family","Model","Parameters","Mean"]+[_display_benchmark(b) for b in benchmarks])
+    numeric = df.columns[3:]
+    styled = df.style.format({c:"{:.4f}" for c in numeric},na_rep="—")
+    available = [c for c in numeric if df[c].notna().any()]
+    if available:
+        styled = styled.background_gradient(cmap="Greens",subset=available,axis=0)
     return gr.Dataframe(styled,interactive=False,label=metric.upper()+" · exact values",wrap=True)
 
 
@@ -617,11 +632,11 @@ def main():
                     control.change(_compare_panel,inputs=[compare_models,compare_datasets,compare_metric],outputs=[radar,compare_values,compare_status])
             with gr.Tab("Size vs. quality"):
                 core = [b for b in choices if b in {"JuaRetrieval", "JurisTCURetrieval", "NormasTCURetrieval", "UlyssesRFCorpusRetrieval", "BRTaxQARetrieval"}]
-                gr.Markdown("## How much does model size help?\nCompare first-stage Harrier and Qwen embeddings at the nominal parameter scales used in the paper. The horizontal axis is logarithmic; the vertical axis shows evaluation quality, not speed or memory use.")
+                gr.Markdown("## How much does model size help?\nCompare evaluated model families: Harrier and Qwen embeddings, and D3 and Saracura decision rerankers. Family membership is recorded in model metadata; Saracura versions use different backbone architectures. The horizontal axis is logarithmic; the vertical axis shows evaluation quality, not speed or memory use.")
                 with gr.Row():
                     size_metric = gr.Dropdown(choices=[("NDCG@10", "ndcg@10"), ("MRR@10", "mrr@10"), ("MAP@10", "map@10"), ("Recall@10", "recall@10"), ("Precision@10", "p@10")], value="ndcg@10", label="Metric")
                     size_datasets = gr.CheckboxGroup(choices=[(_display_benchmark(b), b) for b in choices], value=core, label="Datasets")
-                gr.Markdown("The mean includes a model only when it has scores on every selected dataset. Missing evaluations create gaps. Lines connect evaluated model sizes and do not estimate intermediate sizes. BM25 and models with undisclosed parameter counts are excluded.")
+                gr.Markdown("The mean includes a model only when it has scores on every selected dataset. Missing evaluations create gaps. Lines connect evaluated model sizes and do not estimate intermediate sizes. BM25 and models without a recorded family and parameter count are excluded. D3 counts include vision encoders; other families may use nominal scales. Retrieval and BM25 top-100 reranking are different pipelines: compare within families, and consult model metadata for count sources.")
                 scaling = gr.Plot(_scaling_plot(core, "ndcg@10"), label="Model scaling")
                 scaling_values = _scaling_values(core, "ndcg@10")
                 for control in (size_metric, size_datasets):

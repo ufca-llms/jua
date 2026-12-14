@@ -1,0 +1,46 @@
+{
+  "model": "rerank/saracura/saracura-ptbr-v0-g4_pt_3l",
+  "task": "UlyssesRFCorpusRetrieval",
+  "metrics": {
+    "ndcg": {
+      "NDCG@1": 0.10477,
+      "NDCG@3": 0.09964,
+      "NDCG@5": 0.10067,
+      "NDCG@10": 0.11418,
+      "NDCG@100": 0.34456
+    },
+    "map": {
+      "MAP@1": 0.0183,
+      "MAP@3": 0.03492,
+      "MAP@5": 0.04293,
+      "MAP@10": 0.05533,
+      "MAP@100": 0.11909
+    },
+    "recall": {
+      "Recall@1": 0.0183,
+      "Recall@3": 0.05002,
+      "Recall@5": 0.07469,
+      "Recall@10": 0.12936,
+      "Recall@100": 0.85643
+    },
+    "precision": {
+      "P@1": 0.11705,
+      "P@3": 0.1026,
+      "P@5": 0.09566,
+      "P@10": 0.08208,
+      "P@100": 0.05566
+    },
+    "mrr": {
+      "MRR@1": 0.11705,
+      "MRR@3": 0.17365,
+      "MRR@5": 0.19684,
+      "MRR@10": 0.21583,
+      "MRR@100": 0.23428
+    }
+  },
+  "overall_score": 0.11418,
+  "generated_at": "2026-12-14T14:16:59.917287+00:00",
+  "source_file": "../decision-models-legal-reranking/assets/saracura-ptbr-v0/metrics_saracura-ptbr-v0_ulysses_rfcorpus_bm25_g4_pt_3l.json",
+  "source_sha256": "a701b7face4b81c8ba2324f8e0ca791fb3f0f98baff883f40bd0d426f30d0b78",
+  "source_key": "reranked_by_top_k.100"
+}

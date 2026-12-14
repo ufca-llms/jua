@@ -20,7 +20,10 @@
       "multilingual"
     ],
     "extra": {
-      "batch_size": 1
-    }
+      "batch_size": 1,
+      "family": "Qwen3-Embedding",
+      "parameter_count_basis": "nominal model scale"
+    },
+    "n_parameters": 8000000000
   }
 }

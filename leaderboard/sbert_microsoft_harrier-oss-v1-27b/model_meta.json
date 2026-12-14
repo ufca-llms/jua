@@ -18,7 +18,10 @@
     "extra": {
       "batch_size": 16,
       "max_length": 3072,
-      "torch_dtype": "bfloat16"
-    }
+      "torch_dtype": "bfloat16",
+      "family": "Harrier OSS v1",
+      "parameter_count_basis": "nominal model scale"
+    },
+    "n_parameters": 27000000000
   }
 }

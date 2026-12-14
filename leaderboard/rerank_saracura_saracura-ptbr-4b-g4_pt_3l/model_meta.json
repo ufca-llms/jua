@@ -1,0 +1,31 @@
+{
+  "model": "rerank/saracura/saracura-ptbr-4b-g4_pt_3l",
+  "kind": "rerank",
+  "meta": {
+    "name": "felhen-ai/saracura-ptbr-4b (rerank)",
+    "short_name": "saracura-ptbr-4b",
+    "provider": "felhen-ai",
+    "url": "https://huggingface.co/felhen-ai/saracura-ptbr-4b",
+    "description": "Pointwise decision-model reranking over BM25 top-100 candidates (g4_pt_3l).",
+    "model_type": [
+      "reranker",
+      "decision"
+    ],
+    "modalities": [
+      "text"
+    ],
+    "n_parameters": 4000000000,
+    "open_weights": true,
+    "extra": {
+      "family": "Saracura",
+      "prompt_strategy": "g4_pt_3l",
+      "first_stage": "bm25/anserini",
+      "top_k": 100,
+      "max_doc_tokens": 15000,
+      "backend": "hf-kev",
+      "parameter_count_source": "https://huggingface.co/felhen-ai/saracura-ptbr-4b",
+      "parameter_count_basis": "nominal model scale",
+      "readout_spec": "kev-pointer-v1"
+    }
+  }
+}
