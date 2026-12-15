@@ -159,3 +159,57 @@ Models missing any selected evaluation are excluded with an explicit notice;
 missing values never become zero. The table shows stage, approach, coverage,
 per-dataset scores, and the unweighted mean. Polygon area does not define ranking.
 Retrieval and reranking selections retain a pipeline comparability notice.
+
+
+### Families and size vs. quality
+
+The size chart discovers families from each submission's `model_meta.json`:
+
+```json
+{
+  "meta": {
+    "n_parameters": 4540000000,
+    "extra": {
+      "family": "D3",
+      "parameter_count_source": "https://huggingface.co/vllm-sr/d3-mini",
+      "parameter_count_basis": "published model card total"
+    }
+  }
+}
+```
+
+`n_parameters` is an absolute count, not millions. Entries with no family or
+positive finite count are excluded. Members are ordered by parameter count;
+new families get their own plot panel and exact-values rows automatically.
+The mean requires scores on every selected dataset; missing scores remain gaps.
+
+Imported D3 and Saracura results use only `reranked_by_top_k["100"]` from
+`../decision-models-legal-reranking/assets/` files (one directory per
+model). Each benchmark JSON records the original file and SHA-256. Baseline,
+top-10 and top-50 metrics are excluded. These are externally evaluated decision
+rerankers; this import does not add an inference adapter to the CLI.
+
+D3 sizes are published total parameters, including the vision encoder:
+[edge](https://huggingface.co/vllm-sr/d3-edge) 0.59B,
+[nano](https://huggingface.co/vllm-sr/d3-nano) 2.21B,
+[mini](https://huggingface.co/vllm-sr/d3-mini) 4.54B,
+[flash](https://huggingface.co/vllm-sr/d3-flash) 8.39B, and
+[turbo](https://huggingface.co/vllm-sr/d3-turbo) 26.09B.
+[Saracura v0](https://huggingface.co/felhen-ai/saracura-ptbr-v0) is 322M;
+[Saracura 4B](https://huggingface.co/felhen-ai/saracura-ptbr-4b) uses the nominal
+4B backbone scale. Saracura is a product family with different backbone
+architectures (mmBERT and Qwen3.5), not a controlled architecture-scaling study.
+Harrier and Qwen retain their nominal scales. The chart compares parameter
+counts, not active parameters, latency, memory or compute. Retrieval and
+reranking use different pipelines; compare within families and consult each
+submission's settings before interpreting cross-family differences.
+
+
+Decider 1.2 results are also imported from the same source project's
+`resultados_metricas.json`: the means are verified against per-query metrics
+and mapped to the leaderboard schema at cutoffs 10 and 100. The corresponding
+`runs/Decider Flash 1.2 (4B)/` and `runs/Decider 1.2 (27B)/` Parquet files are
+checked for finite scores and duplicate query/document pairs; their hashes and
+report keys are recorded in each result JSON. Family `Decider 1.2` uses the
+nominal 4B and 27B sizes recorded in those source evaluation directories.
+No unavailable cutoffs are synthesized. Both use BM25 top-100 and `g4_pt_3l`.

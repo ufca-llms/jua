@@ -1,0 +1,46 @@
+{
+  "model": "rerank/d3/d3-turbo-g4_pt_3l",
+  "task": "NormasTCURetrieval",
+  "metrics": {
+    "ndcg": {
+      "NDCG@1": 0.55435,
+      "NDCG@3": 0.49081,
+      "NDCG@5": 0.47079,
+      "NDCG@10": 0.48282,
+      "NDCG@100": 0.5731
+    },
+    "map": {
+      "MAP@1": 0.16478,
+      "MAP@3": 0.25846,
+      "MAP@5": 0.2871,
+      "MAP@10": 0.3219,
+      "MAP@100": 0.38007
+    },
+    "recall": {
+      "Recall@1": 0.16478,
+      "Recall@3": 0.30237,
+      "Recall@5": 0.36377,
+      "Recall@10": 0.4607,
+      "Recall@100": 0.73912
+    },
+    "precision": {
+      "P@1": 0.56522,
+      "P@3": 0.42029,
+      "P@5": 0.32609,
+      "P@10": 0.22826,
+      "P@100": 0.04457
+    },
+    "mrr": {
+      "MRR@1": 0.56522,
+      "MRR@3": 0.67029,
+      "MRR@5": 0.69312,
+      "MRR@10": 0.69674,
+      "MRR@100": 0.69819
+    }
+  },
+  "overall_score": 0.48282,
+  "generated_at": "2026-12-14T14:16:59.912603+00:00",
+  "source_file": "../decision-models-legal-reranking/assets/d3-turbo/metrics_d3-turbo_normastcu_bm25_g4_pt_3l.json",
+  "source_sha256": "695fb9ec4ce4d810d9b4e0b83a20d2c56a53963637afeb5b4a8fccb44e114703",
+  "source_key": "reranked_by_top_k.100"
+}

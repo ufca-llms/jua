@@ -1,0 +1,30 @@
+{
+  "model": "rerank/decider/decider-1.2-g4_pt_3l",
+  "kind": "rerank",
+  "meta": {
+    "name": "Decider 1.2 (27B)",
+    "short_name": "Decider 1.2 (27B)",
+    "provider": "Perplexity",
+    "model_type": [
+      "reranker",
+      "decision"
+    ],
+    "modalities": [
+      "text"
+    ],
+    "n_parameters": 27000000000,
+    "extra": {
+      "family": "Decider 1.2",
+      "parameter_count_basis": "nominal scale recorded in source evaluation folder",
+      "parameter_count_source": "../decision-models-legal-reranking/runs/Decider 1.2 (27B)",
+      "first_stage": "bm25/anserini",
+      "top_k": 100,
+      "prompt_strategy": "g4_pt_3l",
+      "metrics_source": "resultados_metricas.json per-query means",
+      "evaluated_cutoffs": [
+        10,
+        100
+      ]
+    }
+  }
+}

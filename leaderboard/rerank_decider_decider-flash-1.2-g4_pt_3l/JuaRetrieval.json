@@ -1,0 +1,31 @@
+{
+  "model": "rerank/decider/decider-flash-1.2-g4_pt_3l",
+  "task": "JuaRetrieval",
+  "metrics": {
+    "precision": {
+      "P@10": 0.04119,
+      "P@100": 0.00705
+    },
+    "recall": {
+      "Recall@10": 0.4119,
+      "Recall@100": 0.70537
+    },
+    "ndcg": {
+      "NDCG@10": 0.21577,
+      "NDCG@100": 0.28291
+    },
+    "mrr": {
+      "MRR@10": 0.15657,
+      "MRR@100": 0.17209
+    },
+    "map": {
+      "MAP@10": 0.15657,
+      "MAP@100": 0.17209
+    }
+  },
+  "overall_score": 0.21577,
+  "generated_at": "2026-12-14T17:12:26.741469+00:00",
+  "source_file": "../decision-models-legal-reranking/resultados_metricas.json",
+  "source_key": "runs\\Decider Flash 1.2 (4B)\\decider_flash_1.2_jua_juris_g4_pt_3l_top100.parquet",
+  "source_run_sha256": "c193b1327bbbde840cd5d0aeed801649a54f826a79ee0dd87e70d3ec6bdf97fd"
+}

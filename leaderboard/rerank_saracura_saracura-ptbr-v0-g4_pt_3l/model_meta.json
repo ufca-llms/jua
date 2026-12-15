@@ -1,0 +1,31 @@
+{
+  "model": "rerank/saracura/saracura-ptbr-v0-g4_pt_3l",
+  "kind": "rerank",
+  "meta": {
+    "name": "felhen-ai/saracura-ptbr-v0 (rerank)",
+    "short_name": "saracura-ptbr-v0",
+    "provider": "felhen-ai",
+    "url": "https://huggingface.co/felhen-ai/saracura-ptbr-v0",
+    "description": "Pointwise decision-model reranking over BM25 top-100 candidates (g4_pt_3l).",
+    "model_type": [
+      "reranker",
+      "decision"
+    ],
+    "modalities": [
+      "text"
+    ],
+    "n_parameters": 322000000,
+    "open_weights": true,
+    "extra": {
+      "family": "Saracura",
+      "prompt_strategy": "g4_pt_3l",
+      "first_stage": "bm25/anserini",
+      "top_k": 100,
+      "max_doc_tokens": 15000,
+      "backend": "laya",
+      "parameter_count_source": "https://huggingface.co/felhen-ai/saracura-ptbr-v0",
+      "parameter_count_basis": "published model card total",
+      "readout_spec": "laya-system-one"
+    }
+  }
+}

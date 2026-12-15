@@ -1,0 +1,46 @@
+{
+  "model": "rerank/saracura/saracura-ptbr-v0-g4_pt_3l",
+  "task": "BRTaxQARetrieval",
+  "metrics": {
+    "ndcg": {
+      "NDCG@1": 0.03846,
+      "NDCG@3": 0.04314,
+      "NDCG@5": 0.04942,
+      "NDCG@10": 0.0701,
+      "NDCG@100": 0.23195
+    },
+    "map": {
+      "MAP@1": 0.03268,
+      "MAP@3": 0.03847,
+      "MAP@5": 0.04224,
+      "MAP@10": 0.05005,
+      "MAP@100": 0.07832
+    },
+    "recall": {
+      "Recall@1": 0.03268,
+      "Recall@3": 0.04527,
+      "Recall@5": 0.06161,
+      "Recall@10": 0.12091,
+      "Recall@100": 0.90027
+    },
+    "precision": {
+      "P@1": 0.04755,
+      "P@3": 0.02378,
+      "P@5": 0.01958,
+      "P@10": 0.01916,
+      "P@100": 0.01471
+    },
+    "mrr": {
+      "MRR@1": 0.04755,
+      "MRR@3": 0.05664,
+      "MRR@5": 0.06196,
+      "MRR@10": 0.07256,
+      "MRR@100": 0.09874
+    }
+  },
+  "overall_score": 0.0701,
+  "generated_at": "2026-12-14T14:16:59.914589+00:00",
+  "source_file": "../decision-models-legal-reranking/assets/saracura-ptbr-v0/metrics_saracura-ptbr-v0_br_taxqa_bm25_g4_pt_3l.json",
+  "source_sha256": "72f2e4877ceafe968ad677acd9034b9252eb55cf4b176c8eb5d575d95238c899",
+  "source_key": "reranked_by_top_k.100"
+}

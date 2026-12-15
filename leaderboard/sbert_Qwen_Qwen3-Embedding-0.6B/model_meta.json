@@ -21,7 +21,10 @@
     "extra": {
       "batch_size": 256,
       "max_length": 3072,
-      "torch_dtype": "bfloat16"
-    }
+      "torch_dtype": "bfloat16",
+      "family": "Qwen3-Embedding",
+      "parameter_count_basis": "nominal model scale"
+    },
+    "n_parameters": 600000000
   }
 }

@@ -1,0 +1,31 @@
+{
+  "model": "rerank/decider/decider-1.2-g4_pt_3l",
+  "task": "UlyssesRFCorpusRetrieval",
+  "metrics": {
+    "precision": {
+      "P@10": 0.31618,
+      "P@100": 0.05566
+    },
+    "recall": {
+      "Recall@10": 0.55408,
+      "Recall@100": 0.85643
+    },
+    "ndcg": {
+      "NDCG@10": 0.55313,
+      "NDCG@100": 0.6632
+    },
+    "mrr": {
+      "MRR@10": 0.68077,
+      "MRR@100": 0.68313
+    },
+    "map": {
+      "MAP@10": 0.41265,
+      "MAP@100": 0.49239
+    }
+  },
+  "overall_score": 0.55313,
+  "generated_at": "2026-12-14T17:12:26.853170+00:00",
+  "source_file": "../decision-models-legal-reranking/resultados_metricas.json",
+  "source_key": "runs\\Decider 1.2 (27B)\\decider_1.2_ulysses_rfcorpus_g4_pt_3l_top100.parquet",
+  "source_run_sha256": "0817589ac71932db6ec98e30bb989160a45c2405c4a0a2c18c9433f5e46c3fcd"
+}

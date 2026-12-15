@@ -1,0 +1,46 @@
+{
+  "model": "rerank/d3/d3-turbo-g4_pt_3l",
+  "task": "JurisTCURetrieval",
+  "metrics": {
+    "ndcg": {
+      "NDCG@1": 0.62778,
+      "NDCG@3": 0.5416,
+      "NDCG@5": 0.49368,
+      "NDCG@10": 0.44924,
+      "NDCG@100": 0.56653
+    },
+    "map": {
+      "MAP@1": 0.05686,
+      "MAP@3": 0.1225,
+      "MAP@5": 0.15941,
+      "MAP@10": 0.21281,
+      "MAP@100": 0.29394
+    },
+    "recall": {
+      "Recall@1": 0.05686,
+      "Recall@3": 0.137,
+      "Recall@5": 0.19113,
+      "Recall@10": 0.29572,
+      "Recall@100": 0.57769
+    },
+    "precision": {
+      "P@1": 0.66,
+      "P@3": 0.52889,
+      "P@5": 0.44667,
+      "P@10": 0.34667,
+      "P@100": 0.06853
+    },
+    "mrr": {
+      "MRR@1": 0.66,
+      "MRR@3": 0.74333,
+      "MRR@5": 0.755,
+      "MRR@10": 0.76196,
+      "MRR@100": 0.7637
+    }
+  },
+  "overall_score": 0.44924,
+  "generated_at": "2026-12-14T14:16:59.911732+00:00",
+  "source_file": "../decision-models-legal-reranking/assets/d3-turbo/metrics_d3-turbo_juristcu_bm25_g4_pt_3l.json",
+  "source_sha256": "921be92ce5f7fe55e98216818fbae0a478783b507c41b261758c2a4d4bd4fbb5",
+  "source_key": "reranked_by_top_k.100"
+}

@@ -1,0 +1,31 @@
+{
+  "model": "rerank/d3/d3-flash-g4_pt_3l",
+  "kind": "rerank",
+  "meta": {
+    "name": "vllm-sr/d3-flash (rerank)",
+    "short_name": "d3-flash",
+    "provider": "vllm-sr",
+    "url": "https://huggingface.co/vllm-sr/d3-flash",
+    "description": "Pointwise decision-model reranking over BM25 top-100 candidates (g4_pt_3l).",
+    "model_type": [
+      "reranker",
+      "decision"
+    ],
+    "modalities": [
+      "text"
+    ],
+    "n_parameters": 8390000000,
+    "open_weights": true,
+    "extra": {
+      "family": "D3",
+      "prompt_strategy": "g4_pt_3l",
+      "first_stage": "bm25/anserini",
+      "top_k": 100,
+      "max_doc_tokens": 15000,
+      "backend": "d3-runtime",
+      "parameter_count_source": "https://huggingface.co/vllm-sr/d3-flash",
+      "parameter_count_basis": "published model card total",
+      "readout_spec": "d3-code-readout-v1"
+    }
+  }
+}
